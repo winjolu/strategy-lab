@@ -136,6 +136,7 @@ decision_sizing = "equal_weight"
 decision_execution = "next_open"
 decision_slippage_pct = 0.10
 decision_borrow_apr = 1.0
+round_trip = false
 slippage_sweep_pct = [0.05, 0.10, 0.25]'''
 
     def setUp(self):
@@ -411,3 +412,40 @@ class RoundTripAndLabel(unittest.TestCase):
         self.assertEqual(cfg["label"], "grid cell QQQ")
         for a, b in zip(plain.results, trip.results):
             self.assertGreater(b.turnover_annual, a.turnover_annual)
+
+
+class RegisteredRoundTrip(unittest.TestCase):
+    """methods-review 2026-10-22-9804b7: a book closed and reopened every row
+    holds a constant weight, which the change-based cost model charges
+    nothing. A registration that says so must be charged even when the caller
+    forgets to say it too."""
+
+    EXTRA = DecisionCell.EXTRA.replace("round_trip = false", "round_trip = true")
+
+    def run_it(self, extra, **kw):
+        d = tempfile.mkdtemp()
+        write_registration(d, extra=extra)
+        ret, bench = panel()
+        w = {"equal_weight": pd.DataFrame(0.125, ret.index, ret.columns),
+             "inverse_vol": pd.DataFrame(0.125, ret.index, ret.columns)}
+        db = fresh_db()
+        ev = pipeline.evaluate("toy", w, ret, bench, db, produced_by="analyst-a", effort="medium",
+                               data_manifest="synthetic", binding_constraint="settled cash",
+                               base_cost=costs.CostModel(0.10), registry_directory=d, today=TODAY,
+                               execution="next_open", **kw)
+        return ev, db
+
+    def test_a_registered_round_trip_is_charged_without_the_caller_passing_it(self):
+        ev, db = self.run_it(self.EXTRA)
+        held = next(r for r in ev.results if r.name == "equal_weight")
+        self.assertGreater(held.turnover_annual, 400)          # two sides a row, about 504 a year
+        self.assertTrue(db.run(held.run_id)["config"]["round_trip"])
+
+    def test_a_constant_weight_without_round_trip_is_charged_nothing_after_entry(self):
+        ev, _ = self.run_it(DecisionCell.EXTRA)
+        held = next(r for r in ev.results if r.name == "equal_weight")
+        self.assertLess(held.turnover_annual, 10.0)              # drift rebalancing only
+
+    def test_a_caller_contradicting_the_registration_is_refused(self):
+        with self.assertRaises(pipeline.RegistrationMismatch):
+            self.run_it(self.EXTRA, round_trip=False)

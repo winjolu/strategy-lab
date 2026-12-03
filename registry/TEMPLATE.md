@@ -28,6 +28,7 @@ decision_sizing = "TODO"          # the one sizing rule the verdict is read on; 
 decision_execution = "TODO"       # the one execution convention the verdict is read on, e.g. next_open
 decision_slippage_pct = 0         # slippage per side, in percent, at the verdict's cost cell; must be positive
 decision_borrow_apr = 0           # borrow, percent a year, at that cell; required when the book shorts
+round_trip = "TODO"               # true when every held row is bought at one time and sold at another (for example close to next open); the engine then charges a buy and a sell on every held row. false otherwise
 current_regime_rule = "TODO"      # the stated rule that defines "current regime"
 current_regime_start = "TODO"     # YYYY-MM-DD, the date that rule produces
 data_derived_burden = ""          # required when provenance is data_derived: why this is not a fit

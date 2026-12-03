@@ -14,6 +14,15 @@ stay honest.
 
 ## [Unreleased]
 
+### Changed
+- A book that is closed and reopened every row is now a registered fact, not an
+  argument a runner has to remember. `round_trip` is a required rule set v2
+  field; the pipeline reads it and charges a buy and a sell on every held row,
+  and refuses a caller that contradicts it. A constant weight costs nothing in
+  a change-based cost model, so a forgotten flag had meant every cost cell
+  equal to the zero-cost one. The two existing v2 registrations record the
+  value their runs already used.
+
 ### Added
 - `overnight-index-hold` is killed at Stage 1. Over the training window SPY
   held only overnight had an active Sharpe of minus 0.86 against SPY held all

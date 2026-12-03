@@ -24,6 +24,7 @@ ruleset = "v2"
 decision_sizing = "threshold"
 decision_execution = "utc_midnight"
 decision_slippage_pct = 0.15
+round_trip = false                 # recorded 2026-12-03, the value every run already used: the unit is held, not closed and reopened each row
 current_regime_rule = "Rule set v2's training window: the three years ending on the last equity trading day before the holdout. No structural break is claimed."
 current_regime_start = "2022-10-03"
 data_derived_burden = ""

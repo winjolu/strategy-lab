@@ -147,7 +147,7 @@ def evaluate(strategy_id, weights_by_sizing, returns, benchmark, db, produced_by
              effort, data_manifest, binding_constraint, base_cost,
              spy=None, book=None, stage=1, lag=1, on_missing="raise",
              registry_directory=None, today=None, execution=None, funding=None,
-             round_trip=False, run_label=None):
+             round_trip=None, run_label=None):
     spec = registry.require_registered(strategy_id, registry_directory, today=today)
     reg = spec["registration"]
     if not (binding_constraint or "").strip():
@@ -165,6 +165,14 @@ def evaluate(strategy_id, weights_by_sizing, returns, benchmark, db, produced_by
     _guard_holdout(spec, stage, returns, benchmark, *weights_by_sizing.values())
     _guard_benchmark(reg, returns, benchmark)
     _guard_row_rate(returns)
+
+    registered_trip = reg.get("round_trip")
+    if isinstance(registered_trip, bool):
+        if round_trip is not None and round_trip != registered_trip:
+            raise RegistrationMismatch(
+                f"round_trip={round_trip!r} passed; the registration says {registered_trip!r}")
+        round_trip = registered_trip
+    round_trip = bool(round_trip)
 
     regime_start = pd.Timestamp(reg["current_regime_start"])
     family = spec["family"]

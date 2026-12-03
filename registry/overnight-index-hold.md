@@ -24,6 +24,7 @@ ruleset = "v2"
 decision_sizing = "full"
 decision_execution = "close_to_open"
 decision_slippage_pct = 0.01
+round_trip = true                 # recorded 2026-12-03, the value every run already used: bought at each close and sold at the next open; Stage 1 ran with round-trip costs
 current_regime_rule = "Rule set v2's training window."
 current_regime_start = "2022-10-03"
 data_derived_burden = ""

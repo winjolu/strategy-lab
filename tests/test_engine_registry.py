@@ -82,7 +82,8 @@ V2 = '''ruleset = "v2"
 decision_sizing = "equal_weight"
 decision_execution = "next_open"
 decision_slippage_pct = 0.05
-decision_borrow_apr = 1.0'''
+decision_borrow_apr = 1.0
+round_trip = false'''
 
 
 class RuleSetV2(unittest.TestCase):
@@ -120,6 +121,12 @@ class RuleSetV2(unittest.TestCase):
         self.assertTrue(any("decision_borrow_apr" in p
                             for p in self.check(V2.replace("= 1.0", "= -1.0"))))
         self.assertEqual(self.check(V2.replace("decision_borrow_apr = 1.0", "")), [])
+
+    def test_round_trip_must_be_stated_as_true_or_false(self):
+        for bad in (V2.replace("round_trip = false", ""), V2.replace("round_trip = false", 'round_trip = "TODO"'),
+                    V2.replace("round_trip = false", "round_trip = 1")):
+            self.assertTrue(any("round_trip" in p for p in self.check(bad)), bad)
+        self.assertEqual(self.check(V2.replace("round_trip = false", "round_trip = true")), [])
 
 
 class BenchmarkAcknowledgement(unittest.TestCase):

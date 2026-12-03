@@ -153,6 +153,9 @@ def _ruleset_problems(reg):
     if borrow is not None and (isinstance(borrow, bool)
                                or not isinstance(borrow, (int, float)) or borrow < 0):
         out.append("registration.decision_borrow_apr must be a non-negative number when given")
+    if not isinstance(reg.get("round_trip"), bool):
+        out.append("registration.round_trip must be true or false: a book closed and reopened "
+                   "every row has a constant weight, which costs nothing unless the engine is told")
     return out
 
 
