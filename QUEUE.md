@@ -36,47 +36,23 @@ Last reconciled against disk: 2026-09-23.
 
 ## 2. Next, in order
 
-Ranked by information gained per day of work, not by claimed return.
-
-1. **`crypto-perp-funding-carry` — spot-perpetual basis.** A perpetual future
-   is a contract with no expiry that stays near the spot price because one side
-   pays the other a periodic funding rate. Holding spot and shorting the
-   perpetual removes price risk and collects that payment when longs are paying.
-   The catalogue ranks it third overall. **Measured 2026-10-05
-   (`docs/perp-funding-survey.md`): the data premise was wrong.** Binance and
-   Bybit refuse this location, OKX serves only three months of funding and
-   Kraken one year. Deribit serves hourly funding back to at least 2019 for BTC
-   and ETH only, as coin-margined contracts; Hyperliquid serves many coins but
-   only from 2023-05. So the test is BTC and ETH on Deribit, with Hyperliquid as
-   a cross-check where the coins overlap. **Built 2026-10-05:** a fetcher for that
-   history (`lab/data/funding_history.py`, cut at a required cutoff, a day
-   missing an hour has no funding rather than a short one) and a signed funding
-   term in the backtest and pipeline (a missing rate on a held funding-bearing
-   position is an error, not a zero). Not yet run against the live endpoints:
-   nothing is fetched until a registration names its cutoff. **Registered
-   2026-10-06** (`registry/crypto-perp-funding-carry.md`, rule set v2): BTC
-   and ETH on Deribit, coin held as collateral against a 1x short inverse
-   perpetual, which cancels the convexity exactly and cannot be liquidated by
-   price; decision book is the catalogue's threshold rule (10% a year on a
-   30-day mean) at 0.15% per side; training 2022-10-03 to 2025-09-30, holdout
-   from 2025-10-01. The annualisation question is settled by folding crypto
-   days onto the equity calendar, so 252 stays correct and BIL lines up. The
-   account cannot trade Deribit, so a passing score earns no paper slot until
-   a tradeable venue is found. **Built 2026-10-06, not yet run:** the price fetch, the calendar
-   fold, the strategy module, a pipeline refusal for more than 270 rows a
-   year and the runner (`scripts/run_crypto_perp_funding_carry_stage1.py`),
-   all mutation-tested. **Next:** run Stage 1 once (it fetches from Deribit and
-   Hyperliquid; the holdout is never requested), read the data-gap lines before
-   the report, then record the verdict. Still to
-   check with Kalshi and the broker, and not needed to test it: whether this
-   account can trade perpetuals, how their funding is set, and what history
-   exists.
-   **Stage 1 run 2026-10-10:** the kill criterion fired, but the spot leg
-   was an index sampled every six hours and the hedge measured five to ten times
-   too volatile. **Amended 2026-10-21:** one re-measurement with Coinbase hourly
-   spot, accepted only if the basis noise falls below 0.25% on both coins; if
-   not, the kill stands. Recorded in the registration.
-2. **Paper-trading capability, lab-wide.** Decided 2026-10-21. Nothing in the
+1. **`ma5-trend-hold`: hold while price closes above a rising 5-day average.**
+   Queued 2026-12-18. Draft in `docs/drafts/ma5-trend-hold.md`, written before
+   any return was computed. Sequence: register, build, Stage 1, one holdout read
+   if it passes, then paper trading. The archive's full universe ends
+   2026-11-13, which still covers both windows.
+2. **Engine fixes to land before the next Stage 1**, from the methods reviews:
+   deflate every cell of a declared grid over the whole grid, not over the
+   trials recorded so far; compute the score at the zero-cost cell that kill
+   rules read; record which grid cell a run is. Also open: a strategy that sits
+   in cash through its holdout cannot fail the pooled score, which is a shared
+   rule to settle.
+3. **Five more strategies, in order:** `trend-50-200`, `turn-of-month`,
+   `ibs-etf`, `rod-momentum`, `earnings-shock`; then a daily signal scanner. The
+   round-trip cost fix they needed is done. `rod-momentum` needs years of
+   5-minute bars and the broker's feed serves 180 days. `earnings-shock` needs
+   an earnings calendar as it was known at the time.
+4. **Paper-trading capability, lab-wide.** Decided 2026-10-21. Nothing in the
    lab can paper trade yet, and the evaluation rules make it the step between a
    clear score and money: it measures whether fills match the assumed costs,
    under a stop rule written before it starts. Needs a forward ledger of
@@ -84,7 +60,7 @@ Ranked by information gained per day of work, not by claimed return.
    was priced from, a daily reconciliation against the backtest's assumed cost,
    and the stop rule as a registered field. Venue-agnostic, so equities and
    Kalshi perpetuals share it.
-3. **Paper trade `crypto-perp-funding-carry` on Kalshi's BTC perpetual.**
+5. **Paper trade `crypto-perp-funding-carry` on Kalshi's BTC perpetual.**
    Decided 2026-10-21, as a test of fills and costs, not of the edge: Kalshi's
    own funding history is 4.5 months and cannot be scored before mid-2027
    (`docs/perp-funding-survey.md`). Before it starts: Kalshi's perpetual fee
@@ -93,7 +69,7 @@ Ranked by information gained per day of work, not by claimed return.
    the coin at another venue, so the paper record has to track margin and the
    liquidation distance, which the Deribit test never needed.
 
-4. **Build the Compustat-to-Sharadar field map for the 23 OSAP entries.** The
+6. **Build the Compustat-to-Sharadar field map for the 23 OSAP entries.** The
    catalogue's claim that 29 entries are testable today rests on an unverified
    assumption that this archive carries the accounting fields the OSAP
    definitions name. Until the map exists, that count means nothing.
@@ -101,7 +77,7 @@ Ranked by information gained per day of work, not by claimed return.
    against the 112 columns of `fundamentals`.
    Routine work, gates the next item and any OSAP entry.
 
-5. **Value-weighting versus equal-weighting across three OSAP entries.** A
+7. **Value-weighting versus equal-weighting across three OSAP entries.** A
    methodology test rather than a strategy, and the highest-value single day in
    the catalogue: it plausibly eliminates half the equity set.
    Depends on the field map above.
@@ -152,6 +128,10 @@ Ranked by information gained per day of work, not by claimed return.
   section 2, item 1.
 
 ## 4. Finished, recorded
+
+- **`crypto-perp-funding-carry` cleared Stage 3, 2026-10-21.** Pooled score 1.74,
+  resting on the training years. Takes no paper slot until a venue the account
+  can trade is found. Record in the registration.
 
 - **`overnight-index-hold` killed at Stage 1, 2026-11-24.** Training-window
   active Sharpe against SPY minus 0.86 before cost, minus 1.22 at 0.01% per side

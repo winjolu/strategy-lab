@@ -371,13 +371,20 @@ side, over the training window and the holdout pooled, 2022-10-03 to
 
 **The holdout on its own says something the score does not.** Funding fell to
 2.6% a year on BTC and 1.5% on ETH, below the 3.1% Treasury bills paid. The
-threshold never fired: the decision book held cash on every holdout day, and
-its active return of minus 0.27% a year is the cost of leaving the positions it
-held on 2025-09-30. Its holdout Sharpe of minus 1.4 is the Sharpe of a constant
-and means nothing. Always-on, which held the carry throughout, lost 1.02% a year
-to bills. So the clear score is the training years' carry, and the year out of
-sample shows two things only: the carry stopped paying more than cash, and the
-threshold rule kept the book out while it did.
+threshold fired once, for BTC on 2025-10-28, when its 30-day mean reached
+10.04% a year against the 10% line, and the position closed at the next
+decision. The book held nothing on 2025-09-30. Its active return of minus 0.27%
+a year is the cost of that one round trip, and its holdout Sharpe of minus 1.4
+rests on one trade. Always-on, which held the carry throughout, lost 1.02% a year
+to bills. So the clear score is the training years'
+carry. The year out of sample shows that the carry stopped paying more than
+cash, and that the threshold kept the book out for all but one losing trade.
+
+**Corrected 2026-12-18.** This section first said the threshold never fired and
+that the loss came from leaving positions held on 2025-09-30. Both were wrong.
+The score and the verdict do not change. The registered validity test, basis
+under half of gross active return over training, had not been computed for the
+re-measured run: it is 2% for the decision book, so the run is valid.
 
 ## Variants
 
@@ -391,4 +398,4 @@ reason written before the run.
 
 | date | verdict | run id | basis |
 |------|---------|--------|-------|
-| 2026-10-21 | Clear (score 1.74); eligible for a paper slot once a venue the account can trade is found; takes none now | `bb1e7abbaf90416fb326dbb264f2ed11` (Stage 1 runs `900fdbd900944fd9aa583555f63a038e`, void `4c2f3bc6f23c43509d7ff8ccbd8db468`, superseded `983da5285511487abee728ff8841b00a`) | Pooled active Sharpe over 2022-10-03 to 2026-10-09; the holdout year had funding below bills and the decision book in cash throughout |
+| 2026-10-21 | Clear (score 1.74); eligible for a paper slot once a venue the account can trade is found; takes none now | `bb1e7abbaf90416fb326dbb264f2ed11` (Stage 1 runs `900fdbd900944fd9aa583555f63a038e`, void `4c2f3bc6f23c43509d7ff8ccbd8db468`, superseded `983da5285511487abee728ff8841b00a`) | Pooled active Sharpe over 2022-10-03 to 2026-10-09; the holdout year had funding below bills and one losing trade in the decision book |

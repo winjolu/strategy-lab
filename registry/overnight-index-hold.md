@@ -179,11 +179,13 @@ at the decision cell, SPY held all day 0.77. QQQ's training-window active
 Sharpe was minus 0.85 and IWM's minus 0.82 at the decision cell, so no grid
 cell differs from SPY's conclusion.
 
-**Prediction scored.** Right: over the context history the night out-earned
-the day; the active return against SPY over training was near zero before
-cost (in fact negative); the active Sharpe at 0.01% was below 1.0; against BIL
-the overnight book was positive but below SPY held all day; a Stage 1 kill.
-Nothing in the prediction was wrong.
+**Prediction scored, corrected 2026-12-18.** Right: the night out-earned the
+day over the context history; the active Sharpe at 0.01% was below 1.0; against
+BIL the overnight book was positive but below SPY held all day; a Stage 1 kill.
+Wrong: the active return before cost over training was predicted near zero and
+was about minus 12% a year. The hypothesis that the day session earns about
+nothing was wrong too: it earned 12.2% a year in training and 6.0% over
+2010-2025. This section first said nothing in the prediction was wrong.
 
 **Kill criterion fires.** The active Sharpe at the 0.0% cell, minus 0.86, is
 below 1.0, which ends the strategy with no rescue: no cost cut can lift it

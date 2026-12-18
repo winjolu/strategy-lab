@@ -14,6 +14,11 @@ stay honest.
 
 ## [Unreleased]
 
+### Fixed
+- Two result records. The funding carry's holdout held one losing trade, not
+  cash throughout, and the overnight hold's training prediction missed by about
+  12% a year where the record said every part held. No verdict changes.
+
 ### Changed
 - A book that is closed and reopened every row is now a registered fact, not an
   argument a runner has to remember. `round_trip` is a required rule set v2
@@ -28,7 +33,8 @@ stay honest.
   held only overnight had an active Sharpe of minus 0.86 against SPY held all
   day, before any cost; the day session earned 12.2% a year to the night's
   11.6%. At 504 trades a year each basis point per side costs about 5% a year.
-  Every part of the registered prediction held. The opening-price check had
+  The predicted near-zero active return over training was wrong: it was about
+  minus 12% a year before cost. The opening-price check had
   failed on 1998-2009 opens, where two vendors define the open differently, and
   was amended to start in 2010 before any return was computed.
 - Schwab's market-data API is measured (`docs/schwab-survey.md`): equity
@@ -84,8 +90,8 @@ stay honest.
   1.67% a year over bills. The kill criterion does not fire; the holdout is
   next, read once.
 - Holdout read once, through 2026-10-09: pooled score 1.74, tier clear. In the
-  holdout year funding fell below the bill rate and the threshold rule held cash
-  every day, so the score rests on the training years. Eligible for a paper slot
+  holdout year funding fell below the bill rate and the threshold rule made one
+  losing trade, so the score rests on the training years. Eligible for a paper slot
   only once a venue the account can trade is found.
 
 ## 2026-10-05
