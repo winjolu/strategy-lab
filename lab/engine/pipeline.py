@@ -59,6 +59,8 @@ class SizingResult:
     decides: bool = None        # True: the verdict reads this one; None: rule set v1
     training: dict = None       # rule set v2: training-window Sharpe, before the holdout opens
     pooled: dict = None         # rule set v2, Stage 3: the score, training and holdout pooled
+    kill: dict = None           # the registered kill gate, computed; None when not registered as numbers
+    active: object = None       # net minus benchmark, kept so a whole grid can be deflated at the end
 
 
 @dataclass
@@ -73,6 +75,8 @@ class Evaluation:
     decision_cell: tuple = None
     holdout_candidates: int = None   # how many candidates have read this holdout, this one included
     book_note: str = None
+    grid_cell: str = None
+    grid_deflated: bool = None       # False until deflate_grid has seen every declared cell
     results: list = field(default_factory=list)
 
 
@@ -147,7 +151,7 @@ def evaluate(strategy_id, weights_by_sizing, returns, benchmark, db, produced_by
              effort, data_manifest, binding_constraint, base_cost,
              spy=None, book=None, stage=1, lag=1, on_missing="raise",
              registry_directory=None, today=None, execution=None, funding=None,
-             round_trip=None, run_label=None):
+             round_trip=None, run_label=None, grid_cell=None):
     spec = registry.require_registered(strategy_id, registry_directory, today=today)
     reg = spec["registration"]
     if not (binding_constraint or "").strip():
@@ -174,6 +178,11 @@ def evaluate(strategy_id, weights_by_sizing, returns, benchmark, db, produced_by
         round_trip = registered_trip
     round_trip = bool(round_trip)
 
+    if grid_cell not in (reg.get("grid_cells") or [None]):
+        raise RegistrationMismatch(
+            f"grid_cell={grid_cell!r} passed; the registered cells are {reg.get('grid_cells')}")
+    deciding_cell = grid_cell == reg.get("decision_grid_cell")
+
     regime_start = pd.Timestamp(reg["current_regime_start"])
     family = spec["family"]
     version = registry.ruleset(spec)
@@ -190,7 +199,8 @@ def evaluate(strategy_id, weights_by_sizing, returns, benchmark, db, produced_by
             raise results_db.HoldoutAlreadyRead(
                 f"{strategy_id!r} has already read the holdout from {reg['holdout_start']}")
     out = Evaluation(strategy_id, stage, spec, binding_constraint, reg["benchmark"],
-                     ruleset=version, execution=execution)
+                     ruleset=version, execution=execution, grid_cell=grid_cell,
+                     grid_deflated=False if grid_cell is not None else None)
     if isinstance(book, Book):
         out.book_note = book.note(today)
         book = book.returns
@@ -207,7 +217,8 @@ def evaluate(strategy_id, weights_by_sizing, returns, benchmark, db, produced_by
                     "this book shorts, so the registration must state decision_borrow_apr")
             head = costs.cell(models, reg["decision_slippage_pct"],
                               reg.get("decision_borrow_apr") if probe.has_shorts else None)
-            decides = name == reg["decision_sizing"] and execution == reg["decision_execution"]
+            decides = (name == reg["decision_sizing"] and execution == reg["decision_execution"]
+                       and deciding_cell)
             out.decision_cell = (head.slippage_pct, head.borrow_apr)
         else:
             head, decides = costs.headline(models), None
@@ -218,7 +229,7 @@ def evaluate(strategy_id, weights_by_sizing, returns, benchmark, db, produced_by
              "ruleset": version, "execution": execution, "funding": funding is not None,
              "cell": [head.slippage_pct, head.borrow_apr], "decides": decides,
              "on_missing": on_missing, "base_cost": vars(base_cost),
-             "round_trip": round_trip, "label": run_label,
+             "round_trip": round_trip, "label": run_label, "grid_cell": grid_cell,
              "sweep": [vars(m) for m in models]},
             produced_by, effort, data_manifest=data_manifest,
         )
@@ -230,7 +241,7 @@ def evaluate(strategy_id, weights_by_sizing, returns, benchmark, db, produced_by
                 db.record_holdout_look(strategy_id, reg["holdout_start"], run_id)
                 out.holdout_candidates = db.holdout_look_count(reg["holdout_start"])
 
-        sweep_rows, head_bt = [], None
+        sweep_rows, head_bt, kill = [], None, None
         for m in models:
             bt = backtest.run(weights, returns, m, lag, on_missing, funding=funding, round_trip=round_trip)
             s = stats.summarise(bt.net, benchmark)
@@ -240,6 +251,16 @@ def evaluate(strategy_id, weights_by_sizing, returns, benchmark, db, produced_by
                                "absolute_sharpe_annual": s["absolute_sharpe_annual"]})
             tag = f"slip={m.slippage_pct}|borrow={m.borrow_apr}"
             db.record_figure(run_id, f"active_t|{tag}", s["active_t_newey_west"])
+            if version == "v2":
+                at_cell = score.training_score(bt.net, benchmark, reg["holdout_start"])["sharpe"]
+                sweep_rows[-1]["training_sharpe"] = at_cell
+                db.record_figure(run_id, f"training_active_sharpe|{tag}", at_cell, "annualised")
+                if decides and m.slippage_pct == reg.get("kill_slippage_pct") \
+                        and m.borrow_apr == head.borrow_apr:
+                    floor = reg["kill_training_sharpe_below"]
+                    # An undefined Sharpe cannot clear a floor, so it fires.
+                    kill = {"slippage_pct": m.slippage_pct, "sharpe": at_cell, "floor": floor,
+                            "fired": not at_cell >= floor}
             if m is head:
                 head_bt = bt
                 db.record_figure(run_id, "active_sharpe_periodic", s["active_sharpe_periodic"], "per day")
@@ -269,9 +290,32 @@ def evaluate(strategy_id, weights_by_sizing, returns, benchmark, db, produced_by
             name, run_id, headline, regime, sweep_rows, head_bt.annual_turnover,
             gross_used, sizing.kelly_leverage(head_bt.net), head_bt.zeroed_position_days,
             head_bt.has_shorts, (head.slippage_pct, head.borrow_apr), decides,
-            training, pooled,
+            training, pooled, kill, score._active(head_bt.net, benchmark),
         ))
     return out
+
+
+def deflate_grid(evaluations, db):
+    """Deflate every cell of a declared grid over the whole grid, once.
+
+    Deflating each cell as it ran gave the first cell the lightest haircut and
+    the last the heaviest, by order alone, and the cells not yet run were
+    missing from both the count and the dispersion. Every registered cell has
+    to be present, so a grid cannot be reported with a bad cell left out.
+    """
+    first = evaluations[0]
+    declared = first.spec["registration"].get("grid_cells") or []
+    have = [ev.grid_cell for ev in evaluations]
+    if sorted(map(str, have)) != sorted(declared) or len({ev.strategy_id for ev in evaluations}) != 1:
+        raise RegistrationMismatch(f"cells evaluated {have} differ from the registered grid {declared}")
+    family = first.spec["family"]
+    trials, var = db.trial_count(family), sharpe_variance(db, family)
+    lab_trials, lab_var = db.trial_count(), sharpe_variance(db, None)
+    for ev in evaluations:
+        for r in ev.results:
+            r.headline["deflated"] = stats.deflate(r.active, trials, var)
+            r.headline["deflated_lab"] = stats.deflate(r.active, lab_trials, lab_var)
+        ev.grid_deflated = True
 
 
 def write_report(text, strategy_id, stage):

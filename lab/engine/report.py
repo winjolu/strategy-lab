@@ -114,8 +114,8 @@ def _sizing_block(r, benchmark, holdout_candidates=None):
     if r.decides is True:
         role = "**The verdict reads this one**: its registered sizing rule, execution convention and cost cell."
     elif r.decides is False:
-        role = ("A flag, not the verdict: a different sizing rule or execution convention "
-                "from the registered one.")
+        role = ("A flag, not the verdict: a different sizing rule, execution convention or grid "
+                "cell from the registered one.")
     else:
         role = None
     lines += [
@@ -129,6 +129,9 @@ def _sizing_block(r, benchmark, holdout_candidates=None):
         f"- Evaluated window: {h['start']:%Y-%m-%d} to {h['end']:%Y-%m-%d}, {h['n_days']:,} days "
         f"(the days the strategy and the {benchmark} benchmark share).",
         *_score_lines(r, holdout_candidates),
+        *([f"- **Kill gate** (training active Sharpe at {r.kill['slippage_pct']}% per side, below "
+           f"{r.kill['floor']}): {_f(r.kill['sharpe'])}, **{'fired' if r.kill['fired'] else 'not fired'}**."]
+          if r.kill else []),
         *_break_even_lines(r.sweep, borrows),
         f"- Active return: {_f(h['active_mean_pct_per_year'])}% a year (active); "
         f"active Sharpe {_f(h['active_sharpe_annual'])} annualised (active).",
@@ -175,22 +178,28 @@ def _sizing_block(r, benchmark, holdout_candidates=None):
         lines.append(f"- **{r.zeroed_position_days:,} position-days had no return and were set to zero** "
                      "by explicit choice.")
     lines += ["", "Cost sweep, t on active return (Newey-West):", "",
-              "| slippage / side | borrow APR | active t | band | active %/yr | abs Sharpe |",
-              "|---|---|---|---|---|---|"]
+              "| slippage / side | borrow APR | active t | band | active %/yr | abs Sharpe | training active Sharpe |",
+              "|---|---|---|---|---|---|---|"]
     for row in r.sweep:
         lines.append(f"| {row['slippage_pct']}% | {_f(row['borrow_apr'], '.0f') if row['borrow_apr'] is not None else '-'} "
                      f"| {_f(row['active_t'])} | {row['band']} | {_f(row['active_pct_per_year'])} "
-                     f"| {_f(row['absolute_sharpe_annual'])} |")
+                     f"| {_f(row['absolute_sharpe_annual'])} "
+                     f"| {_f(row['training_sharpe']) if 'training_sharpe' in row else '-'} |")
     lines.append("")
     return "\n".join(lines)
 
 
 def render(ev):
     reg = ev.spec["registration"]
+    if ev.grid_deflated is False:
+        raise ValueError("this cell belongs to a declared grid; run deflate_grid over every cell first")
     head = [
         f"# {ev.strategy_id} — Stage {ev.stage} report", "",
         *([f"Rule set {ev.ruleset}; execution convention: {ev.execution}.", ""]
           if ev.ruleset != "v1" else []),
+        *([f"Grid cell **{ev.grid_cell}** of {reg['grid_cells']}"
+           + (", the one the verdict reads." if ev.grid_cell == reg["decision_grid_cell"]
+              else ": a counted trial, not the verdict."), ""] if ev.grid_cell else []),
         f"Provenance: **{ev.spec['provenance']}**. Family: {ev.spec['family']}. "
         f"Registered {reg['registered_on']}; holdout from {reg['holdout_start']}, unseen.", "",
         f"**Binding constraint:** {ev.binding_constraint}", "",

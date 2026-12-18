@@ -54,7 +54,7 @@ def _corr(a, b):
     return {"corr": float(both.iloc[:, 0].corr(both.iloc[:, 1])), "n": int(len(both))}
 
 
-def _deflate(active, trials, sharpe_variance):
+def deflate(active, trials, sharpe_variance):
     """Deflated Sharpe on the active stream, or None when it cannot be
     measured. Needs at least two trials and a measured dispersion across
     them; with either missing there is nothing to deflate against and no
@@ -129,6 +129,6 @@ def summarise(net, benchmark, spy=None, book=None, trials=None, sharpe_variance=
     # Always computed: a diagnostic that appears only when a gate lands in a
     # certain place is a gate by another name.
     out["min_track_record_days"] = perf.minimum_track_record_length(active)
-    out["deflated"] = _deflate(active, trials, sharpe_variance)
-    out["deflated_lab"] = _deflate(active, lab_trials, lab_sharpe_variance)
+    out["deflated"] = deflate(active, trials, sharpe_variance)
+    out["deflated_lab"] = deflate(active, lab_trials, lab_sharpe_variance)
     return out

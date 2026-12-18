@@ -15,6 +15,13 @@ stay honest.
 ## [Unreleased]
 
 ### Fixed
+- Three gaps in how a declared grid is scored. Grid cells are now named in the
+  registration, with the one the verdict reads, where every cell used to be
+  stored as the verdict. Each cell is deflated over the whole grid once every
+  cell has run, where the first used to get the lightest haircut. The training
+  score is computed at every cost cell, so a kill rule read at zero cost has a
+  figure behind it, and a kill gate registered as numbers is computed and
+  printed.
 - Two result records. The funding carry's holdout held one losing trade, not
   cash throughout, and the overnight hold's training prediction missed by about
   12% a year where the record said every part held. No verdict changes.

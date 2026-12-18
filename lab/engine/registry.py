@@ -153,10 +153,47 @@ def _ruleset_problems(reg):
     if borrow is not None and (isinstance(borrow, bool)
                                or not isinstance(borrow, (int, float)) or borrow < 0):
         out.append("registration.decision_borrow_apr must be a non-negative number when given")
+    out += _grid_problems(reg) + _kill_problems(reg)
     if not isinstance(reg.get("round_trip"), bool):
         out.append("registration.round_trip must be true or false: a book closed and reopened "
                    "every row has a constant weight, which costs nothing unless the engine is told")
     return out
+
+
+def _grid_problems(reg):
+    """A declared grid names its cells and the one cell the verdict reads.
+
+    Without names in the registration, every cell of one strategy was stored
+    as though it were the verdict, and nothing could tell whether the whole
+    grid had been run before its significance was deflated.
+    """
+    if "grid_cells" not in reg and "decision_grid_cell" not in reg:
+        return []
+    cells = reg.get("grid_cells")
+    if not isinstance(cells, list) or len(cells) < 2 or len(set(cells)) != len(cells) \
+            or not all(_filled(c) for c in cells):
+        return ["registration.grid_cells must be a list of at least two distinct names"]
+    if reg.get("decision_grid_cell") not in cells:
+        return ["registration.decision_grid_cell must be one of grid_cells"]
+    return []
+
+
+def _number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _kill_problems(reg):
+    """The Stage 1 kill gate as numbers: a cost cell and a floor, together."""
+    slip, floor = reg.get("kill_slippage_pct"), reg.get("kill_training_sharpe_below")
+    if slip is None and floor is None:
+        return []
+    if not _number(slip) or slip < 0 or not _number(floor):
+        return ["registration.kill_slippage_pct (zero or more) and "
+                "registration.kill_training_sharpe_below must both be numbers"]
+    if slip not in (reg.get("slippage_sweep_pct") or []):
+        return ["registration.kill_slippage_pct must be one of slippage_sweep_pct, "
+                "or the gate reads a figure nothing computes"]
+    return []
 
 
 def load(strategy_id, directory=None):
