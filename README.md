@@ -13,7 +13,12 @@ come after.
 
 ## Where it stands
 
-**One strategy has been tested, and killed.** Cross-sectional mean
+**Four strategies have been tested: three killed, one cleared for paper
+trading.** The cleared one, a funding-rate carry on crypto perpetuals, has no
+venue this account can trade yet. An overnight hold on SPY and a 5-day
+moving-average trend rule failed before costs.
+
+The first test taught the most. Cross-sectional mean
 reversion on the S&P 500 (`xs-mr-khandani-lo`) has a real edge before costs,
 +7.15% a year over 1998–2024 with t = 3.6, but it trades its whole book
 about one and a half times a day and pays for only about 1.8 basis points of
@@ -25,10 +30,10 @@ written before the run got one thing wrong (see `registry/`).
 | | |
 |---|---|
 | Candidate strategies catalogued | 41, ranked by information gained per day of work |
-| Strategies registered (prediction and kill criteria fixed before any run) | 4 |
-| Strategies tested at Stage 1 | 1, killed |
-| Tests | 470 |
-| Guards deliberately broken to prove the tests notice | 261, all caught |
+| Strategies registered (prediction and kill criteria fixed before any run) | 5 |
+| Strategies tested | 4: three killed at Stage 1, one cleared |
+| Tests | 504 |
+| Guards deliberately broken to prove the tests notice | 302, all caught |
 | Data collected forward that no vendor sells | Kalshi quotes and order book depth, recorded continuously |
 
 ## What building it has already found
@@ -117,7 +122,7 @@ ops/           installer for the recorder's scheduled jobs
 scripts/       the Stage 1 runners, one per strategy
 docs/          the audit trail: account constraints, archive survey, defects,
                reviews, the catalogue and its ranking
-tests/         470 tests
+tests/         504 tests
 ```
 
 The shared data layer, `market_core`, is a separate private package used by this
@@ -144,7 +149,7 @@ python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/pip install -e "$HOME/market-data/market-core"
 
-.venv/bin/python -m pytest                             # 470 tests
+.venv/bin/python -m pytest                             # 504 tests
 cp book/holdings.example.toml book/holdings.toml       # then fill in real holdings
 .venv/bin/python -m lab.recorders.kalshi status        # forward recorder health
 ```

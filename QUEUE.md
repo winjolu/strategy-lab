@@ -36,17 +36,10 @@ Last reconciled against disk: 2026-09-23.
 
 ## 2. Next, in order
 
-1. **`ma5-trend-hold`: hold while price closes above a rising 5-day average.**
-   Queued 2026-12-18. Draft in `docs/drafts/ma5-trend-hold.md`, written before
-   any return was computed. Sequence: register, build, Stage 1, one holdout read
-   if it passes, then paper trading. The archive's full universe ends
-   2026-11-13, which still covers both windows.
-2. **Engine fixes to land before the next Stage 1**, from the methods reviews:
-   deflate every cell of a declared grid over the whole grid, not over the
-   trials recorded so far; compute the score at the zero-cost cell that kill
-   rules read; record which grid cell a run is. Also open: a strategy that sits
-   in cash through its holdout cannot fail the pooled score, which is a shared
-   rule to settle.
+1. **Engine rule still open:** a strategy that sits in cash through its holdout
+   cannot fail the pooled score. A shared rule to settle before the next Stage 3.
+2. **The evaluation limits that are recorded but not built:** the two-variant cap
+   and the 1% volume rule, from the methods reviews.
 3. **Five more strategies, in order:** `trend-50-200`, `turn-of-month`,
    `ibs-etf`, `rod-momentum`, `earnings-shock`; then a daily signal scanner. The
    round-trip cost fix they needed is done. `rod-momentum` needs years of
@@ -128,6 +121,12 @@ Last reconciled against disk: 2026-09-23.
   section 2, item 1.
 
 ## 4. Finished, recorded
+
+- **`ma5-trend-hold` killed at Stage 1, 2026-12-18.** Training-window active
+  Sharpe against holding the same universe minus 1.10 before cost (run
+  `49021db93b554d119f27e271bb930873`). No filter or variant cell reached the
+  floor. Buying weakness did better than buying strength, which is what
+  `ibs-etf` tests. Record in the registration.
 
 - **`crypto-perp-funding-carry` cleared Stage 3, 2026-10-21.** Pooled score 1.74,
   resting on the training years. Takes no paper slot until a venue the account

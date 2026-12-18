@@ -36,6 +36,12 @@ stay honest.
   value their runs already used.
 
 ### Added
+- `ma5-trend-hold` is killed at Stage 1. Holding ETFs and the 50 largest stocks
+  only above a rising 5-day average had an active Sharpe of minus 1.10 against
+  holding them throughout, before any cost, and lost 4.5% a year to the same
+  universe at the same exposure. Weekly bars and a looser exit did not reach the
+  floor, nor did the mirror rule, though it was the best of the four. Neither
+  volume nor RSI improved an entry or an exit. The record is in the registration.
 - `overnight-index-hold` is killed at Stage 1. Over the training window SPY
   held only overnight had an active Sharpe of minus 0.86 against SPY held all
   day, before any cost; the day session earned 12.2% a year to the night's

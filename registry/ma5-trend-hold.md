@@ -113,6 +113,58 @@ needs fractional orders. It is not modelled.
 
 ## Stage results
 
+### Stage 1, 2026-12-18: killed
+
+Training window, 751 days, equal slots. The holdout was not read. Eight trials,
+all recorded. Figures are a year and before costs unless marked.
+
+| cell | invested | return | holding the universe | active Sharpe | active Sharpe at 0.05% a side | against the same exposure |
+|---|---|---|---|---|---|---|
+| **rule** | 47% | 8.2% | 21.8% | **-1.10** | -1.45 | -4.5% |
+| weekly | 51% | 11.3% | 21.8% | -0.86 | -0.94 | -2.1% |
+| mirror | 36% | 16.1% | 21.8% | -0.63 | -1.10 | +5.3% |
+| buffer | 54% | 9.0% | 21.8% | -1.10 | -1.40 | -4.8% |
+
+The kill gate reads -1.10 against a floor of 1.0 and fired. No cell reaches the
+floor before costs. Being invested less than half the time explains part of the
+gap to holding; the last column removes that, and the rule still lost 4.5% a
+year, so its timing was worse than none. It lost in both sleeves: -7.1% in ETFs
+and -3.3% in stocks on the same measure.
+
+**Volume and RSI.** None of the four questions passed.
+
+| question | signals | flagged | mean if flagged | mean if not | percentile |
+|---|---|---|---|---|---|
+| entry volume | 5,977 | 757 | +0.102% | +0.229% | 80.4 |
+| entry RSI | 5,977 | 2,007 | +0.174% | +0.233% | 77.1 |
+| exit volume | 5,920 | 842 | +0.518% | +0.488% | 20.7 |
+| exit RSI | 5,920 | 504 | +0.741% | +0.469% | 49.3 |
+
+After an exit the instrument rose about 0.5% over the next five days on average,
+flagged or not: the sale tended to come just before a recovery.
+
+**Prediction, scored.** Held: the active Sharpe (-1.10, predicted -2.0 to -0.2),
+time invested (47%), round trips (26.9 a year per slot), the smaller drawdown
+(-7.1% against -18.7%), the mirror above the rule, weekly under a third as many
+trades (5.7 against 26.9), the buffer trading less, and all four questions
+failing. Missed: the loss against the same exposure was -4.5%, just outside the
+-4% to +1% predicted. Missed: costs at 0.05% a side were 4.5% a year against a
+predicted 2% to 3.5%, because the prediction left out the trades in and out of
+BIL, which the registration charges at the full rate.
+
+**Checks.** A separate calculation of the ETF sleeve, written with plain loops
+over raw rows and none of this lab's strategy or engine code, gave the same
+returns and Sharpes for the rule, the mirror and holding. No open lay outside
+its day's range. Four stocks that stopped trading while eligible (RAI, CELG,
+AGN, WBA) were sold at their last close, a treatment fixed in code before the
+run.
+
+**What the mirror does and does not say.** Buying weakness beat the same
+exposure by 5.3% a year before costs and trading took about 4.3% of it. It still
+trailed holding. It is one cell of a grid, read in three rising years, and it is
+not evidence for a strategy. It does bear on `ibs-etf`, which tests the same
+idea under its own registration and has to count this grid among its trials.
+
 ## Variants
 
 Every variant is a trial for deflation. One change at a time, the economic
@@ -125,3 +177,4 @@ reason written before the run.
 
 | date | verdict | run id | basis |
 |------|---------|--------|-------|
+| 2026-12-18 | Killed at Stage 1. No rescue: the score before costs is below the floor. | `49021db93b554d119f27e271bb930873` | Training active Sharpe -1.10 at 0.0% per side, floor 1.0. |
