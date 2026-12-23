@@ -40,8 +40,8 @@ Last reconciled against disk: 2026-09-23.
    cannot fail the pooled score. A shared rule to settle before the next Stage 3.
 2. **The evaluation limits that are recorded but not built:** the two-variant cap
    and the 1% volume rule, from the methods reviews.
-3. **Five more strategies, in order:** `trend-50-200`, `turn-of-month`,
-   `ibs-etf`, `rod-momentum`, `earnings-shock`; then a daily signal scanner. The
+3. **Four more strategies, in order:** `trend-50-200`, `turn-of-month`,
+   `rod-momentum`, `earnings-shock`; then a daily signal scanner. The
    round-trip cost fix they needed is done. `rod-momentum` needs years of
    5-minute bars and the broker's feed serves 180 days. `earnings-shock` needs
    an earnings calendar as it was known at the time.
@@ -121,6 +121,12 @@ Last reconciled against disk: 2026-09-23.
   section 2, item 1.
 
 ## 4. Finished, recorded
+
+- **`ibs-etf` killed at Stage 1, 2026-12-23.** Training-window active Sharpe
+  0.88 against the same ETFs at the same exposure, before cost (run
+  `cadfe425d49246e4b2e0567ddee3782b`); 1999-2025 t = 3.08 at the decision cost.
+  A near miss on the training years, not a failure of the effect over its
+  history. Record in the registration.
 
 - **`ma5-trend-hold` killed at Stage 1, 2026-12-18.** Training-window active
   Sharpe against holding the same universe minus 1.10 before cost (run

@@ -86,6 +86,47 @@ ETF in the universe.
 
 ## Stage results
 
+### Stage 1, 2026-12-23: killed
+
+Training window, 751 days, equal slots, close to close. The holdout was not
+read. Twelve trials in the family, all recorded.
+
+| | before costs | at 0.02% a side, the decision cell |
+|---|---|---|
+| active Sharpe, training | **0.88** | 0.60 |
+| active return, whole history 1999-2025 | 5.63% a year, t = 4.33 | 3.98% a year, t = 3.08 |
+
+The kill gate reads 0.88 against a floor of 1.0 and fired. A rescue needs the
+score before costs at the floor, so none is available. Over the whole history
+the effect is strong and has survived costs at the decision cell; over the three
+training years it is weaker, and the gate reads the training years.
+
+The cost break-even is 0.068% a side for an active t of zero and 0.037% for a
+t of 2, on the whole history. The `open_to_open` cell scored 0.66 before
+costs, against 0.88 for close to close. `signal_equal` scored 1.02 before costs
+and 0.59 at 0.02%; it is a sizing flag and decides nothing, and choosing it now
+would be choosing after the look.
+
+**Flags.** Invested 20% of the book on average, with 39.2 entries a year per
+slot and turnover of 83 times the book a year. Over training, before costs, the
+strategy earned 9.05% a year, the same ETFs at its exposure 4.10%, held outright
+19.32%, and BIL 4.64%.
+
+**The 3:55 check.** On 2,297 ETF-days from 2026-04-07 to 2026-11-13 the signal
+at 3:55 p.m. differed from the signal at the close on 6.5%: 68 of 490 closing
+signals were not showing at 3:55, and 82 signals showing at 3:55 were gone by
+the close. By ETF it ran from 2.6% (QQQ) to 9.0% (SPY, XLU, XLY). The five-minute
+bars through 4:00 p.m. differ from the official close on 1.5%, which bounds what
+the bar data itself adds. The first run printed this check over no days,
+because the runner handed it the training-window bars; the corrected figure was
+computed by the fixed runner and changed nothing else.
+
+**Prediction, scored.** Every clause held: the active Sharpe before costs (0.88,
+predicted -0.3 to 1.0), the gate firing, time invested (20%, predicted 15% to
+30%), entries (39.2 a year per slot, predicted 35 to 55), cost at 0.02% (1.65% a
+year, predicted 1% to 3%), the open-to-open cell below close to close, and the
+3:55 disagreement (6.5%, predicted 5% to 15%).
+
 ## Variants
 
 | n | change | economic reason | run id | t before | t after | trials so far |
@@ -95,3 +136,4 @@ ETF in the universe.
 
 | date | verdict | run id | basis |
 |------|---------|--------|-------|
+| 2026-12-23 | Killed at Stage 1. No rescue: the score before costs is below the floor. | `cadfe425d49246e4b2e0567ddee3782b` | Training active Sharpe 0.88 at 0.0% per side, floor 1.0. |

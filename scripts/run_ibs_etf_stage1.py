@@ -65,10 +65,15 @@ def flags(inputs, window, weights, benchmark):
     ]
 
 
-def preclose_lines(inputs):
+def preclose_lines(archive):
+    """The registered 3:55 check. Its span is after the training window, so it
+    reads its own high, low and close for that span and computes no return."""
     bars = pd.read_csv(config.data_file("ibs-preclose-bars.csv"))
     early = strat.preclose_ibs(bars)
-    final = strat.ibs(inputs.high, inputs.low, inputs.close)
+    daily = archive.fund_bars(list(strat.ETFS), start=CHECK_SPAN[0], end=CHECK_SPAN[1],
+                              columns=["ticker", "date", "high", "low", "close"])
+    wide = {k: daily.pivot(index="date", columns="ticker", values=k) for k in ("high", "low", "close")}
+    final = strat.ibs(wide["high"], wide["low"], wide["close"])
     early, final = (x.loc[CHECK_SPAN[0]:CHECK_SPAN[1]] for x in (early, final))
     d = strat.disagreement(early, final)
     return ["", "## The 3:55 check (signals only, no returns)", "",
@@ -112,7 +117,7 @@ def main():
     pipeline.deflate_grid(evaluations, db)
 
     window = score.training_window(benchmarks["close_to_close"].index, holdout)
-    extra = "\n".join(flags(inputs, window, w["equal_slot"], benchmarks["close_to_close"]) + preclose_lines(inputs))
+    extra = "\n".join(flags(inputs, window, w["equal_slot"], benchmarks["close_to_close"]) + preclose_lines(archive))
     for ev in evaluations:
         text = report.render(ev)
         if ev.grid_cell == reg["decision_grid_cell"]:

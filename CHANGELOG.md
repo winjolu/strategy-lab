@@ -14,6 +14,16 @@ stay honest.
 
 ## [Unreleased]
 
+### Added (2026-12-23)
+- `ibs-etf` is killed at Stage 1, narrowly. Buying index and sector ETFs that
+  close in the bottom fifth of their day's range had an active Sharpe of 0.88
+  over the training years against the same ETFs held at the same exposure,
+  before costs, below the floor of 1.0. Over 1999-2025 the effect is strong,
+  t = 3.08 at the decision cost. The 3:55 p.m. reading disagrees with the close
+  on 6.5% of ETF-days.
+- A test fails if any code in the lab names a broker's order call. The lab
+  reads market data and never trades.
+
 ### Fixed
 - Three gaps in how a declared grid is scored. Grid cells are now named in the
   registration, with the one the verdict reads, where every cell used to be
